@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl" class="light">
+ <!DOCTYPE html>
+<html lang="en" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة تحكم الخادم والبوت — Wasmer & Render 24/7</title>
+    <title>Deploy a new App — Wasmer</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono & Cairo for Arabic -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
@@ -16,7 +19,7 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
+                        sans: ['Inter', 'Cairo', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
                     },
                     colors: {
@@ -42,398 +45,419 @@
     </script>
 
     <style>
+        /* Subtle Wasmer Grid Background */
         .bg-grid-light {
             background-size: 32px 32px;
-            background-image:
+            background-image: 
                 linear-gradient(to right, rgba(79, 70, 229, 0.04) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(79, 70, 229, 0.04) 1px, transparent 1px);
         }
         .dark .bg-grid-dark {
             background-size: 32px 32px;
-            background-image:
+            background-image: 
                 linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
         }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.35); border-radius: 9999px; }
-        .wasmer-glow { box-shadow: 0 0 40px -10px rgba(79, 70, 229, 0.25); }
-        .fade-in { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+
+        /* Glow Effect */
+        .wasmer-glow {
+            box-shadow: 0 0 40px -10px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="bg-slate-50/80 dark:bg-wasmer-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col bg-grid-light dark:bg-grid-dark transition-colors duration-200 selection:bg-wasmer-600 selection:text-white">
+<body class="bg-slate-50/70 dark:bg-wasmer-dark text-slate-900 dark:text-slate-100 min-h-screen flex flex-col bg-grid-light dark:bg-grid-dark transition-colors duration-200 selection:bg-wasmer-600 selection:text-white">
 
-    <!-- الشريط العلوي -->
-    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/85 dark:bg-wasmer-dark/85 border-b border-slate-200/80 dark:border-wasmer-border">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <a href="#" onclick="switchView('bot', event)" class="flex items-center gap-2 group shrink-0">
+    <!-- Top Navigation Bar (Wasmer Cloud Header) -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-wasmer-dark/85 border-b border-slate-200/80 dark:border-wasmer-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            
+            <!-- Left: Brand Logo & Breadcrumb -->
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="#" onclick="resetToNewView(event)" class="flex items-center gap-2.5 group shrink-0">
+                    <!-- Custom Wasmer Brand Cube/W SVG -->
                     <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-wasmer-600 to-indigo-800 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M12 2L3 7V17L12 22L21 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
                             <path d="M7.5 9.5L9.8 15L12 11L14.2 15L16.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </div>
-                    <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white">Wasmer</span>
+                    <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Wasmer</span>
                 </a>
 
                 <span class="text-slate-300 dark:text-slate-700 text-lg font-light select-none">/</span>
 
-                <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-wasmer-card border border-slate-200/70 dark:border-wasmer-border text-xs font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span id="navNamespace" class="text-slate-700 dark:text-slate-300">زائر</span>
-                    <span id="navPlanBadge" class="px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">24/7</span>
+                <!-- Namespace Pill -->
+                <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-wasmer-card border border-slate-200/70 dark:border-wasmer-border text-xs font-medium">
+                    <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 inline-block"></span>
+                    <span class="text-slate-700 dark:text-slate-300">developer</span>
+                    <span class="px-1.5 py-0.2 rounded bg-wasmer-100 dark:bg-wasmer-900/50 text-wasmer-700 dark:text-wasmer-300 text-[10px] font-semibold">Hobby</span>
                 </div>
 
-                <nav class="hidden md:flex items-center gap-1.5 text-xs font-bold mr-2">
-                    <button onclick="switchView('bot')" id="navBtnBot" class="px-3 py-1.5 rounded-lg bg-wasmer-600 text-white transition-colors flex items-center gap-1.5">
-                        <span id="headerBotDot" class="w-2 h-2 rounded-full bg-white/80"></span>
-                        <span>البوت الحي (24/7)</span>
-                    </button>
-                    <button onclick="switchView('selection')" id="navBtnSelection" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                        نشر تطبيق جديد
-                    </button>
-                    <button onclick="switchView('servers')" id="navBtnServers" class="px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
-                        <span>الخوادم</span>
-                        <span id="serversCountBadge" class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800">0</span>
-                    </button>
+                <span class="hidden md:inline text-slate-300 dark:text-slate-700 text-lg font-light select-none">/</span>
+
+                <!-- Breadcrumb -->
+                <nav class="hidden md:flex items-center gap-2 text-sm">
+                    <a href="#" onclick="resetToNewView(event)" class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors" data-i18n="nav_apps">Apps</a>
+                    <span class="text-slate-400">/</span>
+                    <span class="font-medium text-slate-900 dark:text-white" data-i18n="nav_new">New</span>
                 </nav>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="switchView('selection')" class="md:hidden px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-wasmer-border bg-white dark:bg-wasmer-card text-xs font-bold">
-                    + جديد
+            <!-- Right: Search Trigger, Docs, Theme & Lang Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Command Palette Button -->
+                <button onclick="openCommandModal()" class="hidden lg:flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-wasmer-card text-slate-500 dark:text-slate-400 text-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span data-i18n="search_placeholder">Search docs, apps...</span>
+                    <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">⌘K</kbd>
                 </button>
 
-                <button onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-white dark:bg-wasmer-card text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" aria-label="تبديل المظهر">
+                <!-- Docs Link -->
+                <a href="https://docs.wasmer.io" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-wasmer-600 dark:hover:text-wasmer-400 px-2.5 py-1.5 rounded-lg transition-colors">
+                    <span data-i18n="nav_docs">Docs</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-70"></i>
+                </a>
+
+                <!-- Language Switcher (EN / AR) -->
+                <button onclick="toggleLanguage()" id="langBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-wasmer-border bg-white dark:bg-wasmer-card text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5" title="Switch Language">
+                    <i data-lucide="globe" class="w-3.5 h-3.5 text-wasmer-600 dark:text-wasmer-400"></i>
+                    <span id="langLabel">عربي</span>
+                </button>
+
+                <!-- Dark/Light Theme Toggle -->
+                <button onclick="toggleTheme()" class="p-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-white dark:bg-wasmer-card text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors" aria-label="Toggle Theme">
                     <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
                     <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
                 </button>
 
-                <div id="authGuestBox">
-                    <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-lg bg-wasmer-600 hover:bg-wasmer-500 text-white text-xs font-bold transition-colors">
-                        تسجيل الدخول
-                    </button>
-                </div>
-
-                <div id="authUserBox" class="hidden items-center gap-2">
-                    <button onclick="openAuthModal('profile')" id="userAvatarBtn" class="w-8 h-8 rounded-full bg-gradient-to-tr from-wasmer-600 to-purple-600 text-white font-bold text-xs flex items-center justify-center ring-2 ring-white dark:ring-wasmer-dark shadow-sm">
-                        م
-                    </button>
-                    <button onclick="logoutUser()" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-wasmer-border text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-rose-600 transition-colors">
-                        خروج
-                    </button>
-                </div>
+                <!-- User Avatar -->
+                <button class="w-8 h-8 rounded-full bg-gradient-to-tr from-wasmer-600 to-purple-600 text-white font-semibold text-xs flex items-center justify-center ring-2 ring-white dark:ring-wasmer-dark shadow-sm">
+                    DV
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- الحاوية الرئيسية -->
-    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
 
         <!-- ========================================================= -->
-        <!-- الواجهة 1: وحدة تحكم البوت الحقيقي والملفات (24/7)         -->
+        <!-- VIEW 1: /new MAIN SELECTION WORKSPACE                      -->
         <!-- ========================================================= -->
-        <div id="view-bot" class="fade-in max-w-4xl mx-auto space-y-5">
-            <!-- بطاقة معلومات الخادم وأزرار التشغيل -->
-            <div class="bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl p-5 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div class="flex items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center shrink-0">
-                            <svg width="34" height="34" viewBox="0 0 256 255">
-                                <path d="M126.916.072c-64.832 0-60.784 28.115-60.784 28.115l.072 29.128h61.868v8.745H41.631S.145 61.355.145 126.77c0 65.417 36.21 63.097 36.21 63.097h21.61v-30.356s-1.165-36.21 35.632-36.21h61.362s34.475.557 34.475-33.319V33.97S194.67.072 126.916.072z" fill="#3776AB"/>
-                                <path d="M128.757 254.126c64.832 0 60.784-28.115 60.784-28.115l-.072-29.127H127.6v-8.745h86.441s41.486 4.705 41.486-60.712c0-65.416-36.21-63.096-36.21-63.096h-21.61v30.355s1.165 36.21-35.632 36.21h-61.362s-34.475-.557-34.475 33.32v56.013s-5.235 33.897 62.518 33.897z" fill="#FFD43B"/>
-                            </svg>
-                        </div>
-                        <div class="text-right">
-                            <div class="flex items-center gap-2.5 flex-wrap">
-                                <h1 id="botDisplayName" class="text-xl font-extrabold font-mono text-slate-900 dark:text-white" dir="ltr">bot-ehab113</h1>
-                                <span id="botStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500">
-                                    <span id="botStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
-                                    <span id="botStatusText">غير متصل</span>
-                                </span>
-                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400">
-                                    تشغيل 24/7 + إعادة تشغيل تلقائية
-                                </span>
-                            </div>
-                            <div class="flex items-center gap-2 mt-1.5 text-xs font-mono text-slate-500 flex-wrap" dir="ltr">
-                                <span id="botNodeLabel">RENDER-CLOUD-24/7</span>
-                                <span>•</span>
-                                <button onclick="copyText(document.getElementById('botIpText').textContent)" class="px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-wasmer-500">
-                                    📋 <span id="botIpText">78.154.103.27:14701</span>
-                                </button>
-                            </div>
-                            <div id="botUuidText" class="text-[11px] font-mono text-slate-400 mt-1" dir="ltr">a57cdb20-bot-ehab113</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center gap-2 self-end sm:self-center flex-wrap">
-                        <button onclick="controlBot('restart')" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold">
-                            🔄 إعادة تشغيل
-                        </button>
-                        <button onclick="controlBot('kill')" class="px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900/50 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-bold">
-                            🛑 إيقاف إجباري
-                        </button>
-                        <button id="botPowerToggleBtn" onclick="toggleBotPower()" class="px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-900 text-emerald-600 hover:bg-emerald-50 font-extrabold text-sm flex items-center gap-1.5 shadow-sm">
-                            <span id="botPowerIcon">▷</span>
-                            <span id="botPowerLabel">تشغيل</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- التبويبات الفرعية للبوت -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1">
-                <button onclick="switchBotSubTab('console', this)" class="bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 shrink-0">
-                    &gt;_ وحدة التحكم (Console)
-                </button>
-                <button onclick="switchBotSubTab('files', this)" class="bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
-                    📁 الملفات (bot.py)
-                </button>
-                <button onclick="switchBotSubTab('startup', this)" class="bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
-                    ⚙️ التهيئة (Startup)
-                </button>
-                <button onclick="switchBotSubTab('sftp', this)" class="bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">
-                    🔑 SFTP
-                </button>
-            </div>
-
-            <!-- 1. وحدة التحكم -->
-            <div id="bot-sub-console" class="bg-[#0f172a] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
-                <div class="bg-[#111827] px-4 py-2.5 flex items-center justify-between border-b border-slate-800">
-                    <div class="flex items-center gap-2 text-slate-200 text-xs font-bold">
-                        <span class="text-slate-500">• سطر واحد</span>
-                        <span class="font-mono" dir="ltr">bot-ehab113</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="clearBotConsole()" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white text-xs" title="مسح الشاشة">🧹</button>
-                        <button onclick="copyText(document.getElementById('botConsoleOutput').textContent)" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white text-xs" title="نسخ السجل">📋</button>
-                        <button onclick="downloadBotLogs()" class="px-2 py-1 rounded hover:bg-slate-800 text-slate-400 hover:text-white text-xs" title="تنزيل السجل">⬇️</button>
-                    </div>
-                </div>
-                <div id="botConsoleOutput" class="p-4 h-80 overflow-y-auto font-mono text-xs leading-relaxed text-slate-200 whitespace-pre-wrap" dir="ltr">الخادم جاهز — اضغط تشغيل لبدء البوت 24/7</div>
-                <form onsubmit="sendBotCommand(event)" class="flex items-center bg-[#0b1120] border-t border-slate-800 px-3 py-2" dir="ltr">
-                    <span class="text-sky-400 font-mono font-bold mr-2">$</span>
-                    <input id="botCmdInput" type="text" placeholder="اكتب أمراً مثل: help أو status أو files أو pip list..." autocomplete="off" class="flex-1 bg-transparent text-slate-100 font-mono text-xs focus:outline-none">
-                </form>
-            </div>
-
-            <!-- 2. مدير الملفات -->
-            <div id="bot-sub-files" class="hidden bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl p-5 space-y-4">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <strong class="text-sm font-bold">📂 ملفات البوت على الخادم (/server_files)</strong>
-                    <div class="flex items-center gap-2">
-                        <button onclick="createNewBotFile()" class="px-3 py-1.5 rounded-lg bg-wasmer-600 hover:bg-wasmer-500 text-white text-xs font-bold">+ ملف جديد</button>
-                        <button onclick="loadBotFiles()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-wasmer-border text-xs font-bold">🔄 تحديث</button>
-                    </div>
-                </div>
-                <div id="botFileList" class="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-xl" dir="ltr"></div>
-
-                <div id="botFileEditorBox" class="hidden space-y-2.5 pt-2">
-                    <div class="flex items-center justify-between" dir="ltr">
-                        <strong id="botEditingFileName" class="font-mono text-xs text-wasmer-600">bot.py</strong>
-                        <button onclick="document.getElementById('botFileEditorBox').classList.add('hidden')" class="text-xs text-slate-400 hover:text-slate-700">إغلاق المحرر</button>
-                    </div>
-                    <textarea id="botFileContentArea" class="w-full h-72 p-3.5 rounded-xl bg-[#0f172a] text-slate-100 font-mono text-xs border border-slate-700 focus:outline-none" dir="ltr"></textarea>
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <button onclick="saveBotFileContent()" class="px-4 py-2 rounded-xl bg-wasmer-600 hover:bg-wasmer-500 text-white text-xs font-bold">💾 حفظ الملف</button>
-                        <button onclick="saveAndRestartBot()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">💾 حفظ وإعادة تشغيل البوت</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. التهيئة -->
-            <div id="bot-sub-startup" class="hidden bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl p-5 space-y-4">
-                <h3 class="text-sm font-bold">⚙️ إعدادات التهيئة والتشغيل (Startup)</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                        <label class="text-xs text-slate-500 block mb-1">ملف التشغيل الرئيسي</label>
-                        <div class="flex gap-2" dir="ltr">
-                            <input id="botStartupFileInput" type="text" value="bot.py" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono text-xs">
-                            <button onclick="updateBotStartupFile()" class="px-3 py-1.5 rounded-lg bg-wasmer-600 text-white text-xs font-bold">حفظ</button>
-                        </div>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                        <span class="text-xs text-slate-500 block mb-1">إصدار بايثون</span>
-                        <strong id="botPyVersionText" class="font-mono text-xs">Python 3.11+</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 4. بيانات SFTP -->
-            <div id="bot-sub-sftp" class="hidden bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl p-5 space-y-3">
-                <h3 class="text-sm font-bold">🔑 تفاصيل اتصال SFTP</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs" dir="ltr">
-                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                        <span class="text-slate-400 block text-[11px]">عنوان الخادم (Host)</span>
-                        <strong>sftp://78.154.103.27:2022</strong>
-                    </div>
-                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
-                        <span class="text-slate-400 block text-[11px]">اسم المستخدم (Username)</span>
-                        <strong>ehab.a57cdb20</strong>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- الواجهة 2: اختيار قالب أو مستودع لنشر تطبيق/بوت جديد       -->
-        <!-- ========================================================= -->
-        <div id="view-selection" class="hidden fade-in space-y-8">
+        <div id="view-selection" class="fade-in space-y-8">
+            
+            <!-- Hero Header -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2">
                 <div class="space-y-2 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-wasmer-50 dark:bg-wasmer-900/30 border border-wasmer-200/80 dark:border-wasmer-700/50 text-wasmer-700 dark:text-wasmer-300 text-xs font-bold">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-wasmer-50 dark:bg-wasmer-900/30 border border-wasmer-200/80 dark:border-wasmer-700/50 text-wasmer-700 dark:text-wasmer-300 text-xs font-medium">
                         <span class="w-1.5 h-1.5 rounded-full bg-wasmer-600 animate-pulse"></span>
-                        <span>استضافة Render • تشغيل متواصل 24 ساعة</span>
+                        <span>Wasmer Edge Runtime</span>
                     </div>
-                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                        لنقم ببناء ونشر بوت أو تطبيق جديد
+                    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white" data-i18n="hero_title">
+                        Let's build something new
                     </h1>
-                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-                        اختر قالباً جاهزاً أو استورد مستودع Git لتهيئة وتشغيل خادم جديد مع ربط مباشر بقاعدة البيانات ووحدة التحكم.
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed" data-i18n="hero_subtitle">
+                        To deploy a new App, import an existing Git Repository or get started with one of our pre-configured Wasmer Edge templates.
                     </p>
+                </div>
+
+                <!-- CLI Quick Deploy Trigger Pill -->
+                <div class="flex items-center gap-2 bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-xl p-1.5 shadow-sm self-start md:self-auto">
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-black text-slate-100 font-mono text-xs">
+                        <span class="text-wasmer-400 select-none">$</span>
+                        <span>wasmer deploy</span>
+                    </div>
+                    <button onclick="copyText('wasmer deploy', this)" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Copy CLI command">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
                 </div>
             </div>
 
+            <!-- Two-Column Workspace Grid (Exact wasmer.io/new Architecture) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                <!-- استيراد مستودع Git -->
+                
+                <!-- LEFT COLUMN (5 cols): Import Git Repository -->
                 <section class="lg:col-span-5 bg-white dark:bg-wasmer-card rounded-2xl border border-slate-200/90 dark:border-wasmer-border shadow-sm overflow-hidden flex flex-col">
                     <div class="p-5 sm:p-6 border-b border-slate-100 dark:border-wasmer-border space-y-4">
                         <div class="flex items-center justify-between">
-                            <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                            <h2 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                                 <i data-lucide="git-branch" class="w-5 h-5 text-wasmer-600 dark:text-wasmer-400"></i>
-                                <span>استيراد مستودع Git</span>
+                                <span data-i18n="git_section_title">Import Git Repository</span>
                             </h2>
-                            <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/50 px-2 py-0.5 rounded-full">
-                                متصل
+                            <span class="text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                Connected
                             </span>
                         </div>
 
+                        <!-- Provider Selector & Search Input -->
                         <div class="flex flex-col sm:flex-row gap-2.5">
-                            <select id="gitProviderSelect" onchange="renderRepositories()" class="sm:w-36 px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900/70 text-xs font-bold">
-                                <option value="all">كل المزودين</option>
-                                <option value="github" selected>GitHub</option>
-                                <option value="gitlab">GitLab</option>
-                            </select>
-                            <input type="text" id="repoSearchInput" oninput="renderRepositories()" placeholder="ابحث عن مستودع..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900/70 text-xs">
+                            <div class="relative sm:w-40 shrink-0">
+                                <select id="gitProviderSelect" onchange="filterRepos()" class="w-full appearance-none pl-9 pr-8 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900/70 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-wasmer-500/40 focus:border-wasmer-500 transition-all cursor-pointer">
+                                    <option value="all">All Providers</option>
+                                    <option value="github" selected>GitHub (dev)</option>
+                                    <option value="gitlab">GitLab</option>
+                                </select>
+                                <i data-lucide="github" class="w-4 h-4 text-slate-700 dark:text-slate-300 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+
+                            <div class="relative flex-1">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                                <input type="text" id="repoSearchInput" oninput="filterRepos()" placeholder="Search repositories..." data-i18n-placeholder="search_repos" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900/70 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-wasmer-500/40 focus:border-wasmer-500 transition-all">
+                            </div>
                         </div>
                     </div>
 
-                    <div id="repoListContainer" class="divide-y divide-slate-100 dark:divide-wasmer-border max-h-[380px] overflow-y-auto"></div>
+                    <!-- Repository List -->
+                    <div id="repoListContainer" class="divide-y divide-slate-100 dark:divide-wasmer-border max-h-[420px] overflow-y-auto">
+                        <!-- Populated dynamically via JS -->
+                    </div>
 
+                    <!-- Import Third-Party Git URL Footer -->
                     <div class="p-4 bg-slate-50/80 dark:bg-slate-900/40 border-t border-slate-100 dark:border-wasmer-border">
-                        <button onclick="toggleCustomGitUrl()" class="w-full flex items-center justify-between text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-wasmer-600">
+                        <button onclick="toggleCustomGitUrl()" class="w-full flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-wasmer-600 dark:hover:text-wasmer-400 transition-colors">
                             <span class="flex items-center gap-1.5">
                                 <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                                <span>استيراد رابط مستودع Git خارجي</span>
+                                <span data-i18n="import_url_link">Import Third-Party Git Repository</span>
                             </span>
-                            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                         </button>
-                        <div id="customGitUrlBox" class="hidden mt-3 pt-3 border-t border-slate-200/70 dark:border-wasmer-border flex gap-2">
-                            <input type="url" id="customGitInput" placeholder="https://github.com/user/bot.git" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900 text-xs font-mono" dir="ltr">
-                            <button onclick="importCustomGitUrl()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-wasmer-600 text-white text-xs font-bold">متابعة</button>
+
+                        <!-- Collapsible Custom Git URL Form -->
+                        <div id="customGitUrlBox" class="hidden mt-3 pt-3 border-t border-slate-200/70 dark:border-wasmer-border space-y-2">
+                            <div class="flex gap-2">
+                                <input type="url" id="customGitInput" placeholder="https://github.com/username/repo.git" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900 text-xs font-mono text-slate-900 dark:text-white focus:outline-none focus:border-wasmer-500">
+                                <button onclick="importCustomGitUrl()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-wasmer-600 hover:bg-slate-800 dark:hover:bg-wasmer-500 text-white text-xs font-semibold transition-colors shrink-0">
+                                    Continue
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- استنساخ قالب -->
+                <!-- RIGHT COLUMN (7 cols): Clone a Template -->
                 <section class="lg:col-span-7 bg-white dark:bg-wasmer-card rounded-2xl border border-slate-200/90 dark:border-wasmer-border shadow-sm p-5 sm:p-6 space-y-5">
-                    <div>
-                        <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                            <i data-lucide="layout-grid" class="w-5 h-5 text-wasmer-600 dark:text-wasmer-400"></i>
-                            <span>استنساخ قالب جاهز</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ابدأ فوراً بقالب بوت بايثون أو واجهة API أو خادم ويب.</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                                <i data-lucide="layout-grid" class="w-5 h-5 text-wasmer-600 dark:text-wasmer-400"></i>
+                                <span data-i18n="templates_section_title">Clone a Template</span>
+                            </h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="templates_subtitle">
+                                Jumpstart your app with an official Wasmer Edge starter repository.
+                            </p>
+                        </div>
+
+                        <a href="https://wasmer.io/templates" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-wasmer-600 dark:text-wasmer-400 hover:underline inline-flex items-center gap-1 self-start sm:self-auto">
+                            <span data-i18n="browse_all">Browse All Templates</span>
+                            <i data-lucide="external-link" class="w-3 h-3"></i>
+                        </a>
                     </div>
 
-                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-                        <button onclick="filterTemplates('all')" data-cat="all" class="tpl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white dark:bg-wasmer-600 shrink-0">الكل</button>
-                        <button onclick="filterTemplates('python')" data-cat="python" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">بايثون (Python)</button>
-                        <button onclick="filterTemplates('php')" data-cat="php" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">PHP</button>
-                        <button onclick="filterTemplates('wasm')" data-cat="wasm" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0">WASIX / Rust</button>
+                    <!-- Category Filter Pills -->
+                    <div id="templateFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                        <button onclick="filterTemplates('all')" data-cat="all" class="tpl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white dark:bg-wasmer-600 transition-all shrink-0">All</button>
+                        <button onclick="filterTemplates('python')" data-cat="python" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0">Python</button>
+                        <button onclick="filterTemplates('php')" data-cat="php" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0">PHP & WordPress</button>
+                        <button onclick="filterTemplates('js')" data-cat="js" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0">JavaScript</button>
+                        <button onclick="filterTemplates('wasm')" data-cat="wasm" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0">Rust / Wasm</button>
+                        <button onclick="filterTemplates('static')" data-cat="static" class="tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0">Static</button>
                     </div>
 
-                    <div id="templatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+                    <!-- Templates Grid -->
+                    <div id="templatesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
                 </section>
+
             </div>
+
+            <!-- Bottom Wasmer CLI / Drag-and-Drop Quick Upload Card -->
+            <section class="bg-white dark:bg-wasmer-card rounded-2xl border border-slate-200/90 dark:border-wasmer-border p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+                <div class="flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-wasmer-50 dark:bg-wasmer-900/40 border border-wasmer-200/70 dark:border-wasmer-700/40 flex items-center justify-center shrink-0 text-wasmer-600 dark:text-wasmer-400">
+                        <i data-lucide="terminal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-900 dark:text-white" data-i18n="cli_banner_title">Deploy directly from your terminal or local folder</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl" data-i18n="cli_banner_desc">
+                            Have a local PHP, Python, or static project? Install the Wasmer CLI and run <code class="font-mono text-wasmer-600 dark:text-wasmer-400 bg-wasmer-50 dark:bg-wasmer-950 px-1.5 py-0.5 rounded">wasmer deploy</code> inside your project directory to publish instantaneously.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 self-end md:self-center shrink-0">
+                    <button onclick="openUploadModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5">
+                        <i data-lucide="folder-up" class="w-4 h-4 text-wasmer-600"></i>
+                        <span data-i18n="upload_folder_btn">Upload Folder / Zip</span>
+                    </button>
+                </div>
+            </section>
         </div>
 
         <!-- ========================================================= -->
-        <!-- الواجهة 3: إعداد وتهيئة المشروع قبل النشر                  -->
+        <!-- VIEW 2: CONFIGURE & DEPLOY APP (STEP 2 OF wasmer.io/new)  -->
         <!-- ========================================================= -->
         <div id="view-configure" class="hidden fade-in max-w-4xl mx-auto space-y-6">
-            <button onclick="switchView('selection')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                <span>العودة إلى القوالب والمستودعات</span>
+            
+            <!-- Back Button -->
+            <button onclick="resetToNewView()" class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span data-i18n="back_to_new">Back to Import / Templates</span>
             </button>
 
             <div class="bg-white dark:bg-wasmer-card rounded-2xl border border-slate-200 dark:border-wasmer-border shadow-md wasmer-glow overflow-hidden">
-                <div class="p-6 border-b border-slate-100 dark:border-wasmer-border">
-                    <div class="flex items-center gap-2">
-                        <span id="configSourceBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-wasmer-100 dark:bg-wasmer-900/60 text-wasmer-700 dark:text-wasmer-300">قالب جاهز</span>
-                        <span id="configSourceRepo" class="text-xs font-mono text-slate-500" dir="ltr">wasmer-examples/python-bot</span>
+                <!-- Header -->
+                <div class="p-6 sm:p-8 border-b border-slate-100 dark:border-wasmer-border bg-gradient-to-r from-wasmer-50/60 via-transparent to-transparent dark:from-wasmer-950/40">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div id="configSourceIcon" class="w-12 h-12 rounded-xl bg-wasmer-600 text-white flex items-center justify-center shadow-sm">
+                                <i data-lucide="box" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="configSourceBadge" class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-wasmer-100 dark:bg-wasmer-900/60 text-wasmer-700 dark:text-wasmer-300">Template</span>
+                                    <span id="configSourceRepo" class="text-xs font-mono text-slate-500 dark:text-slate-400">wasmer-examples/php-starter</span>
+                                </div>
+                                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mt-1" data-i18n="configure_title">Configure Project</h2>
+                            </div>
+                        </div>
                     </div>
-                    <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">تهيئة وإعداد الخادم</h2>
                 </div>
 
-                <div class="p-6 space-y-5">
+                <!-- Configuration Form Body -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    
+                    <!-- Row 1: App Name & Owner -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-bold">العقدة / المنطقة</label>
-                            <input type="text" id="configRegion" value="RENDER-CLOUD-24/7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs" dir="ltr">
+                        <div class="sm:col-span-1 space-y-1.5">
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300" data-i18n="label_owner">Namespace / Owner</label>
+                            <div class="relative">
+                                <select id="configOwner" class="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wasmer-500/40">
+                                    <option value="developer">developer (Personal)</option>
+                                    <option value="wasmer-team">wasmer-team</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
                         </div>
+
                         <div class="sm:col-span-2 space-y-1.5">
-                            <label class="block text-xs font-bold">اسم التطبيق / البوت</label>
-                            <div class="relative flex items-center" dir="ltr">
-                                <input type="text" id="configAppName" oninput="updateLiveUrlPreview()" value="bot-ehab113" class="w-full px-3.5 py-2.5 pr-36 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900 font-mono text-sm">
-                                <span class="absolute right-3 text-xs font-mono text-slate-400">.wasmer.app</span>
+                            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300" data-i18n="label_app_name">App Name</label>
+                            <div class="relative flex items-center">
+                                <input type="text" id="configAppName" oninput="updateLiveUrlPreview()" value="my-wasmer-app" class="w-full px-3.5 py-2.5 pr-36 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900 text-sm font-mono text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wasmer-500/40 focus:border-wasmer-500">
+                                <span class="absolute right-3 text-xs font-mono text-slate-400 select-none">.wasmer.app</span>
                             </div>
-                            <p class="text-[11px] text-emerald-600 dark:text-emerald-400 font-mono" id="liveUrlPreview" dir="ltr">https://bot-ehab113.wasmer.app</p>
+                            <p class="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1 pt-0.5">
+                                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                <span>Live URL: <strong id="liveUrlPreview" class="font-mono">https://my-wasmer-app.wasmer.app</strong></span>
+                            </p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-bold">بيئة التشغيل</label>
-                            <select id="configRuntime" onchange="onRuntimeChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-xs font-bold">
-                                <option value="python" selected>بوت بايثون / عامل مستمر (Python Bot)</option>
-                                <option value="php">PHP 8.3</option>
-                                <option value="wasm">Rust / WASIX</option>
-                            </select>
-                        </div>
-                        <div class="space-y-1.5">
-                            <label class="block text-xs font-bold">أمر التشغيل (Start Command)</label>
-                            <input type="text" id="configStartCmd" value="python -u bot.py" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs" dir="ltr">
-                        </div>
-                    </div>
-
+                    <!-- Row 2: Runtime / Framework Preset -->
                     <div class="space-y-1.5">
-                        <label class="block text-xs font-bold">أمر البناء (Build Command)</label>
-                        <input type="text" id="configBuildCmd" value="pip install -r requirements.txt" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs" dir="ltr">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300" data-i18n="label_framework">Framework / Runtime Preset</label>
+                        <div class="relative">
+                            <select id="configRuntime" onchange="onRuntimeChange()" class="w-full appearance-none px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-wasmer-500/40">
+                                <option value="php">PHP 8.3 (Wasmer Edge PHP Runtime)</option>
+                                <option value="python">Python 3.12 (ASGI / WSGI / Worker)</option>
+                                <option value="wordpress">WordPress (Pre-configured Edge Stack)</option>
+                                <option value="nextjs">Next.js (Node / Edge SSR)</option>
+                                <option value="wasm">Rust / WebAssembly (WASIX)</option>
+                                <option value="static">Static Site (Global CDN)</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
                     </div>
 
-                    <div class="border border-slate-200 dark:border-wasmer-border rounded-xl p-4 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold">متغيرات البيئة (مثل BOT_TOKEN)</span>
-                            <button type="button" onclick="addEnvRow()" class="text-xs font-bold text-wasmer-600 hover:underline">+ إضافة متغير</button>
-                        </div>
-                        <div id="envRowsContainer" class="space-y-2" dir="ltr">
-                            <div class="flex items-center gap-2 env-row">
-                                <input type="text" value="BOT_TOKEN" placeholder="KEY" class="w-2/5 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs">
-                                <input type="text" value="" placeholder="123456:ABC-DEF..." class="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs">
-                                <button type="button" onclick="this.closest('.env-row').remove()" class="p-2 text-slate-400 hover:text-rose-500">✕</button>
+                    <!-- Accordion 1: Build & Output Settings -->
+                    <div class="border border-slate-200 dark:border-wasmer-border rounded-xl overflow-hidden">
+                        <button type="button" onclick="toggleAccordion('buildSettingsBody', 'buildChevron')" class="w-full px-4 py-3 bg-slate-50/80 dark:bg-slate-900/50 flex items-center justify-between text-left hover:bg-slate-100/70 dark:hover:bg-slate-900 transition-colors">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                <i data-lucide="sliders" class="w-4 h-4 text-wasmer-600"></i>
+                                <span data-i18n="accordion_build">Build & Runtime Settings</span>
+                            </span>
+                            <i id="buildChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                        </button>
+                        <div id="buildSettingsBody" class="hidden p-4 space-y-4 bg-white dark:bg-wasmer-card border-t border-slate-200 dark:border-wasmer-border">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="space-y-1">
+                                    <label class="text-xs font-medium text-slate-600 dark:text-slate-400">Build Command</label>
+                                    <input type="text" id="configBuildCmd" value="composer install --no-dev" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-xs font-medium text-slate-600 dark:text-slate-400">Start Command / Entrypoint</label>
+                                    <input type="text" id="configStartCmd" value="php -S 0.0.0.0:8080 -t public" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-slate-600 dark:text-slate-400">Root Directory</label>
+                                <input type="text" value="./" class="w-full sm:w-1/2 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
                             </div>
                         </div>
                     </div>
 
-                    <div class="flex justify-end pt-2">
-                        <button onclick="startDeployment()" class="px-7 py-3 rounded-xl bg-gradient-to-r from-wasmer-600 to-indigo-600 hover:from-wasmer-500 hover:to-indigo-500 text-white font-extrabold text-sm shadow-lg flex items-center gap-2">
+                    <!-- Accordion 2: Environment Variables -->
+                    <div class="border border-slate-200 dark:border-wasmer-border rounded-xl overflow-hidden">
+                        <button type="button" onclick="toggleAccordion('envVarsBody', 'envChevron')" class="w-full px-4 py-3 bg-slate-50/80 dark:bg-slate-900/50 flex items-center justify-between text-left hover:bg-slate-100/70 dark:hover:bg-slate-900 transition-colors">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                                <i data-lucide="key-round" class="w-4 h-4 text-wasmer-600"></i>
+                                <span data-i18n="accordion_env">Environment Variables</span>
+                                <span id="envCountBadge" class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">1</span>
+                            </span>
+                            <i id="envChevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform"></i>
+                        </button>
+                        <div id="envVarsBody" class="p-4 space-y-3 bg-white dark:bg-wasmer-card border-t border-slate-200 dark:border-wasmer-border">
+                            <div id="envRowsContainer" class="space-y-2">
+                                <div class="flex items-center gap-2 env-row">
+                                    <input type="text" placeholder="KEY (e.g. APP_ENV)" value="APP_ENV" class="w-2/5 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                                    <input type="text" placeholder="VALUE" value="production" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                                    <button type="button" onclick="removeEnvRow(this)" class="p-2 text-slate-400 hover:text-rose-500 transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <button type="button" onclick="addEnvRow()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-wasmer-600 dark:text-wasmer-400 hover:underline pt-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span data-i18n="add_env_btn">Add Variable</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Primary Deploy Action -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-100 dark:border-wasmer-border">
+                        <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500 shrink-0"></i>
+                            <span>Automatic HTTPS SSL & Global Edge CDN included</span>
+                        </div>
+                        <button onclick="startDeployment()" class="w-full sm:w-auto px-7 py-3 rounded-xl bg-gradient-to-r from-wasmer-600 to-indigo-600 hover:from-wasmer-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-wasmer-600/25 hover:shadow-wasmer-600/40 transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <i data-lucide="rocket" class="w-4 h-4"></i>
-                            <span>نشر وتشغيل الخادم</span>
+                            <span data-i18n="deploy_btn">Deploy App</span>
                         </button>
                     </div>
                 </div>
@@ -441,628 +465,622 @@
         </div>
 
         <!-- ========================================================= -->
-        <!-- الواجهة 4: تقدم عملية النشر الحية                         -->
+        <!-- VIEW 3: LIVE DEPLOYMENT CONSOLE & SUCCESS STATE           -->
         <!-- ========================================================= -->
         <div id="view-deploying" class="hidden fade-in max-w-4xl mx-auto space-y-6">
             <div class="bg-white dark:bg-wasmer-card rounded-2xl border border-slate-200 dark:border-wasmer-border shadow-lg overflow-hidden">
-                <div class="p-6 border-b border-slate-100 dark:border-wasmer-border flex items-center justify-between gap-4">
-                    <div>
-                        <h2 id="deployStatusTitle" class="text-lg font-extrabold">جاري النشر...</h2>
-                        <p id="deployTargetUrlText" class="text-xs font-mono text-slate-500" dir="ltr"></p>
+                <!-- Top Status Header -->
+                <div class="p-6 border-b border-slate-100 dark:border-wasmer-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div id="deploySpinner" class="w-10 h-10 rounded-xl bg-wasmer-50 dark:bg-wasmer-950 border border-wasmer-200 dark:border-wasmer-800 flex items-center justify-center text-wasmer-600">
+                            <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                        </div>
+                        <div>
+                            <h2 id="deployStatusTitle" class="text-lg font-bold text-slate-900 dark:text-white">Deploying to Wasmer Edge...</h2>
+                            <p id="deployTargetUrlText" class="text-xs font-mono text-slate-500 dark:text-slate-400">https://my-wasmer-app.wasmer.app</p>
+                        </div>
                     </div>
-                    <span id="deployProgressPercent" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-wasmer-100 text-wasmer-700">5%</span>
+                    <span id="deployProgressPercent" class="text-xs font-mono font-bold px-3 py-1 rounded-full bg-wasmer-100 dark:bg-wasmer-900/60 text-wasmer-700 dark:text-wasmer-300 self-start sm:self-auto">0%</span>
                 </div>
-                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
-                    <div id="deployProgressBar" class="h-full bg-gradient-to-r from-wasmer-600 to-emerald-500 transition-all duration-300" style="width: 5%"></div>
-                </div>
-                <div id="deployTerminalLogs" class="p-5 bg-[#0A0C12] text-slate-200 font-mono text-xs h-64 overflow-y-auto whitespace-pre-line" dir="ltr"></div>
-                <div id="deploySuccessCard" class="hidden p-5 bg-emerald-50 dark:bg-emerald-950/30 border-t border-emerald-200 dark:border-emerald-800/50 flex items-center justify-between gap-4">
-                    <span class="text-sm font-extrabold text-emerald-700 dark:text-emerald-400">✓ اكتمل النشر والربط بنجاح!</span>
-                    <button onclick="switchView('bot')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">فتح وحدة تحكم البوت</button>
-                </div>
-            </div>
-        </div>
 
-        <!-- ========================================================= -->
-        <!-- الواجهة 5: إدارة الخوادم وسجل النشاطات                     -->
-        <!-- ========================================================= -->
-        <div id="view-servers" class="hidden fade-in space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-extrabold">الخوادم المنشورة</h2>
-                    <p class="text-xs text-slate-500">إدارة الخوادم المحفوظة ومراقبة سجل العمليات.</p>
+                <!-- Progress Bar -->
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
+                    <div id="deployProgressBar" class="h-full bg-gradient-to-r from-wasmer-600 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
                 </div>
-                <button onclick="switchView('selection')" class="px-4 py-2 rounded-xl bg-wasmer-600 text-white text-xs font-bold">+ تطبيق جديد</button>
-            </div>
-            <div id="serversListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-            <div class="bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl p-5 space-y-2">
-                <h3 class="text-sm font-bold">سجل النشاطات (Audit Logs)</h3>
-                <div id="auditLogsContainer" class="divide-y divide-slate-100 dark:divide-slate-800 text-xs font-mono"></div>
+
+                <!-- Terminal Build Logs -->
+                <div class="p-5 bg-[#0A0C12] text-slate-200 font-mono text-xs leading-relaxed h-72 overflow-y-auto space-y-1.5" id="deployTerminalLogs">
+                </div>
+
+                <!-- Celebratory Live Banner (Shown on Completion) -->
+                <div id="deploySuccessCard" class="hidden p-6 bg-emerald-50/70 dark:bg-emerald-950/25 border-t border-emerald-200/80 dark:border-emerald-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-bold text-sm">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                            <span data-i18n="deploy_success_title">Congratulations! Your app is live on Wasmer Edge.</span>
+                        </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-400">
+                            Deployed globally across 35+ edge regions with zero cold-start latency.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                        <button onclick="copyFinalUrl(this)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy URL</span>
+                        </button>
+                        <button onclick="resetToNewView()" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl bg-wasmer-600 hover:bg-wasmer-500 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>New App</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
 
     </main>
 
-    <!-- نافذة تسجيل الدخول / إنشاء حساب / دخول جوجل -->
-    <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeAuthModal()">
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-wasmer-border py-6 mt-auto bg-white/40 dark:bg-wasmer-dark/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-700 dark:text-slate-300">Wasmer, Inc.</span>
+                <span>•</span>
+                <span>Run any code anywhere with WebAssembly & WASIX</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <a href="https://wasmer.io" target="_blank" class="hover:text-wasmer-600 transition-colors">Home</a>
+                <a href="https://docs.wasmer.io" target="_blank" class="hover:text-wasmer-600 transition-colors">Documentation</a>
+                <a href="https://wasmer.io/templates" target="_blank" class="hover:text-wasmer-600 transition-colors">Templates</a>
+                <a href="https://status.wasmer.io" target="_blank" class="hover:text-wasmer-600 transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Status
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Upload Folder / Zip Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl max-w-md w-full p-6 space-y-5 shadow-2xl fade-in">
             <div class="flex items-center justify-between">
-                <h3 id="authModalTitle" class="text-base font-extrabold">تسجيل الدخول إلى الحساب</h3>
-                <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+                <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="folder-up" class="w-5 h-5 text-wasmer-600"></i>
+                    <span>Upload Project Bundle</span>
+                </h3>
+                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-slate-700 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
             </div>
-
-            <div id="authProfileSection" class="hidden space-y-4 text-xs">
-                <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 space-y-1">
-                    <div id="profileName" class="text-sm font-extrabold"></div>
-                    <div id="profileEmail" class="font-mono text-slate-500" dir="ltr"></div>
-                    <div id="profileNamespace" class="font-mono text-wasmer-600 pt-1" dir="ltr"></div>
+            <div onclick="simulateZipSelection()" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-wasmer-500 dark:hover:border-wasmer-500 rounded-xl p-8 text-center cursor-pointer transition-colors group">
+                <div class="w-12 h-12 rounded-full bg-wasmer-50 dark:bg-wasmer-950 text-wasmer-600 mx-auto flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                    <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                 </div>
-                <button onclick="logoutUser()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white font-bold">تسجيل الخروج</button>
-            </div>
-
-            <div id="authFormSection" class="space-y-4">
-                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
-                    <button type="button" id="tabLoginBtn" onclick="setAuthMode('login')" class="py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-wasmer-card shadow-sm">تسجيل الدخول</button>
-                    <button type="button" id="tabRegisterBtn" onclick="setAuthMode('register')" class="py-1.5 rounded-lg text-xs font-bold text-slate-500">إنشاء حساب</button>
-                </div>
-
-                <a href="/auth/google" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 dark:border-wasmer-border bg-white dark:bg-slate-900 hover:bg-slate-50 text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.97z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-                    </svg>
-                    <span>المتابعة باستخدام حساب Google</span>
-                </a>
-
-                <form onsubmit="submitAuthForm(event)" class="space-y-3">
-                    <div id="registerNameField" class="hidden space-y-1">
-                        <label class="text-xs font-bold">الاسم الكامل</label>
-                        <input type="text" id="authNameInput" placeholder="نشمان محمد" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-xs">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold">البريد الإلكتروني</label>
-                        <input type="email" id="authEmailInput" required value="dev@wasmer.local" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-xs font-mono" dir="ltr">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-xs font-bold">كلمة المرور</label>
-                        <input type="password" id="authPasswordInput" required value="Wasmer@2026" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 text-xs font-mono" dir="ltr">
-                    </div>
-                    <p id="authErrorMsg" class="hidden text-xs text-rose-500 font-bold"></p>
-                    <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-wasmer-600 hover:bg-wasmer-500 text-white text-xs font-bold">تسجيل الدخول</button>
-                </form>
+                <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Click to select a project folder or .zip</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Supports PHP, Python, HTML/JS, and wasmer.toml packages</p>
             </div>
         </div>
     </div>
 
-    <!-- إشعار منبثق -->
-    <div id="toastNotification" class="fixed bottom-5 left-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl">
-        <span id="toastMessage">تم</span>
+    <!-- Command Palette Modal (Cmd+K) -->
+    <div id="commandModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-start justify-center pt-20 p-4" onclick="if(event.target===this) closeCommandModal()">
+        <div class="bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl fade-in">
+            <div class="p-3.5 border-b border-slate-100 dark:border-wasmer-border flex items-center gap-3">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
+                <input type="text" id="cmdSearchInput" placeholder="Jump to template or repository..." class="w-full bg-transparent text-sm text-slate-900 dark:text-white focus:outline-none">
+                <button onclick="closeCommandModal()" class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">ESC</button>
+            </div>
+            <div class="p-2 max-h-64 overflow-y-auto space-y-1 text-xs">
+                <button onclick="closeCommandModal(); selectSource('template', 'WordPress Edge', 'wasmer-examples/wordpress', 'wordpress')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left">
+                    <span class="font-medium">Deploy WordPress Starter</span>
+                    <span class="text-slate-400 font-mono">Template</span>
+                </button>
+                <button onclick="closeCommandModal(); selectSource('template', 'Python Flask API', 'wasmer-examples/python-flask', 'python')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left">
+                    <span class="font-medium">Deploy Python / Flask App</span>
+                    <span class="text-slate-400 font-mono">Template</span>
+                </button>
+                <button onclick="closeCommandModal(); selectSource('template', 'PHP 8.3 Web App', 'wasmer-examples/php-starter', 'php')" class="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-left">
+                    <span class="font-medium">Deploy PHP 8.3 App</span>
+                    <span class="text-slate-400 font-mono">Template</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl">
+        <i data-lucide="check" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toastMessage">Copied to clipboard!</span>
     </div>
 
     <script>
+        // ==========================================
+        // DATA: Repositories & Wasmer Edge Templates
+        // ==========================================
         const REPOSITORIES = [
-            { name: 'telegram-python-bot', provider: 'github', lang: 'Python', updated: 'منذ ساعة', runtime: 'python' },
-            { name: 'php-telegram-webhook', provider: 'github', lang: 'PHP', updated: 'منذ 3 ساعات', runtime: 'php' },
-            { name: 'wasmer-edge-api', provider: 'github', lang: 'Rust', updated: 'منذ يوم', runtime: 'wasm' },
-            { name: 'nextjs-bot-panel', provider: 'gitlab', lang: 'TypeScript', updated: 'منذ يومين', runtime: 'python' }
+            { name: 'php-telegram-webhook', provider: 'github', lang: 'PHP', color: 'bg-indigo-500', updated: '2h ago', private: true, runtime: 'php' },
+            { name: 'python-bot-runner', provider: 'github', lang: 'Python', color: 'bg-sky-500', updated: '5h ago', private: true, runtime: 'python' },
+            { name: 'wasmer-edge-api', provider: 'github', lang: 'Rust', color: 'bg-orange-500', updated: '1d ago', private: false, runtime: 'wasm' },
+            { name: 'nextjs-cloud-dashboard', provider: 'github', lang: 'TypeScript', color: 'bg-blue-600', updated: '3d ago', private: false, runtime: 'nextjs' },
+            { name: 'landing-page-static', provider: 'gitlab', lang: 'HTML', color: 'bg-emerald-500', updated: '1w ago', private: false, runtime: 'static' },
+            { name: 'wp-headless-blog', provider: 'github', lang: 'PHP', color: 'bg-indigo-500', updated: '2w ago', private: true, runtime: 'wordpress' }
         ];
 
         const TEMPLATES = [
-            { id: 'py-bot', title: 'بوت تيليجرام بايثون 24/7', category: 'python', runtime: 'python', repo: 'wasmer-examples/python-bot', desc: 'تشغيل بوت بايثون حقيقي مع إعادة تشغيل تلقائية ووحدة تحكم ومحرّر ملفات.', badge: 'جاهز للبوتات', icon: 'bot' },
-            { id: 'py-flask', title: 'واجهة برمجة بايثون (API)', category: 'python', runtime: 'python', repo: 'wasmer-examples/python-flask', desc: 'استقبال الويب هوك والطلبات البرمجية بلغة بايثون.', badge: 'سريع', icon: 'code-2' },
-            { id: 'php-8', title: 'تطبيق PHP 8.3', category: 'php', runtime: 'php', repo: 'wasmer-examples/php-starter', desc: 'تشغيل سكربتات وويب هوك PHP 8.3.', badge: 'مستقر', icon: 'server' },
-            { id: 'rust-wasm', title: 'حاوية Rust / WASIX', category: 'wasm', runtime: 'wasm', repo: 'wasmer-examples/rust-wasix-http', desc: 'خدمة عالية الأداء تعمل على حاويات WASIX.', badge: 'WASIX', icon: 'cpu' }
+            {
+                id: 'wordpress',
+                title: 'WordPress',
+                category: 'php',
+                runtime: 'wordpress',
+                repo: 'wasmer-examples/wordpress-starter',
+                desc: 'High-speed WordPress running natively on Wasmer Edge with built-in SQLite/MySQL support.',
+                badge: 'Popular',
+                iconBg: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+                icon: 'globe'
+            },
+            {
+                id: 'python-flask',
+                title: 'Python / Flask',
+                category: 'python',
+                runtime: 'python',
+                repo: 'wasmer-examples/python-flask',
+                desc: 'Lightweight Python web server & API endpoint ready for webhooks and microservices.',
+                badge: 'Edge Ready',
+                iconBg: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+                icon: 'code-2'
+            },
+            {
+                id: 'php-8',
+                title: 'PHP 8.3',
+                category: 'php',
+                runtime: 'php',
+                repo: 'wasmer-examples/php-starter',
+                desc: 'Modern PHP 8.3 runtime with Composer support and instant global edge routing.',
+                badge: 'Fast',
+                iconBg: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400',
+                icon: 'server'
+            },
+            {
+                id: 'nextjs',
+                title: 'Next.js',
+                category: 'js',
+                runtime: 'nextjs',
+                repo: 'wasmer-examples/nextjs-starter',
+                desc: 'Full-stack React framework with SSR and API routes powered by Wasmer.',
+                badge: '',
+                iconBg: 'bg-slate-500/10 text-slate-800 dark:text-slate-200',
+                icon: 'layers'
+            },
+            {
+                id: 'rust-wasm',
+                title: 'Rust Wasm Worker',
+                category: 'wasm',
+                runtime: 'wasm',
+                repo: 'wasmer-examples/rust-wasix-http',
+                desc: 'Zero-cold-start WebAssembly HTTP microservice compiled to WASIX.',
+                badge: 'WASIX',
+                iconBg: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+                icon: 'cpu'
+            },
+            {
+                id: 'static-site',
+                title: 'Static Site',
+                category: 'static',
+                runtime: 'static',
+                repo: 'wasmer-examples/static-website',
+                desc: 'Deploy HTML, CSS, and JS assets directly to Wasmer global CDN edge nodes.',
+                badge: '',
+                iconBg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+                icon: 'file-code'
+            }
         ];
 
-        let currentUser = null;
-        let authMode = 'login';
-        let botStatus = 'offline';
-        let activeBotFile = '';
-        let deployPollTimer = null;
+        // ==========================================
+        // INTERNATIONALIZATION (EN / AR)
+        // ==========================================
+        let currentLang = 'en';
+        const I18N = {
+            en: {
+                nav_apps: 'Apps',
+                nav_new: 'New',
+                nav_docs: 'Docs',
+                search_placeholder: 'Search docs, apps...',
+                hero_title: "Let's build something new",
+                hero_subtitle: 'To deploy a new App, import an existing Git Repository or get started with one of our pre-configured Wasmer Edge templates.',
+                git_section_title: 'Import Git Repository',
+                search_repos: 'Search repositories...',
+                import_url_link: 'Import Third-Party Git Repository',
+                templates_section_title: 'Clone a Template',
+                templates_subtitle: 'Jumpstart your app with an official Wasmer Edge starter repository.',
+                browse_all: 'Browse All Templates',
+                cli_banner_title: 'Deploy directly from your terminal or local folder',
+                cli_banner_desc: 'Have a local PHP, Python, or static project? Install the Wasmer CLI and run wasmer deploy inside your project directory to publish instantaneously.',
+                upload_folder_btn: 'Upload Folder / Zip',
+                back_to_new: 'Back to Import / Templates',
+                configure_title: 'Configure Project',
+                label_owner: 'Namespace / Owner',
+                label_app_name: 'App Name',
+                label_framework: 'Framework / Runtime Preset',
+                accordion_build: 'Build & Runtime Settings',
+                accordion_env: 'Environment Variables',
+                add_env_btn: 'Add Variable',
+                deploy_btn: 'Deploy App',
+                deploy_success_title: 'Congratulations! Your app is live on Wasmer Edge.'
+            },
+            ar: {
+                nav_apps: 'التطبيقات',
+                nav_new: 'تطبيق جديد',
+                nav_docs: 'التوثيق',
+                search_placeholder: 'ابحث في التوثيق والتطبيقات...',
+                hero_title: 'لنقم ببناء ونشر تطبيق جديد',
+                hero_subtitle: 'لنشر تطبيق جديد على Wasmer Edge، قم باستيراد مستودع Git حالي أو ابدأ فوراً باستخدام أحد القوالب الجاهزة.',
+                git_section_title: 'استيراد مستودع Git',
+                search_repos: 'ابحث في المستودعات...',
+                import_url_link: 'استيراد رابط مستودع Git خارجي',
+                templates_section_title: 'استنساخ قالب جاهز',
+                templates_subtitle: 'ابدأ مشروعك بسرعة عبر قوالب Wasmer Edge الرسمية المُعدة مسبقاً.',
+                browse_all: 'تصفح جميع القوالب',
+                cli_banner_title: 'انشر مباشرة من سطر الأوامر أو ارفع مجلد مشروعك',
+                cli_banner_desc: 'هل لديك مشروع PHP أو Python أو موقع ثابت محلياً؟ استخدم أداة Wasmer CLI أو ارفع مجلد المشروع للنشر الفوري.',
+                upload_folder_btn: 'رفع مجلد / Zip',
+                back_to_new: 'العودة إلى المستودعات والقوالب',
+                configure_title: 'إعداد وتهيئة التطبيق',
+                label_owner: 'المساحة / المالك (Namespace)',
+                label_app_name: 'اسم التطبيق (App Name)',
+                label_framework: 'بيئة التشغيل (Runtime Preset)',
+                accordion_build: 'إعدادات البناء والتشغيل (Build & Start)',
+                accordion_env: 'متغيرات البيئة (Environment Variables)',
+                add_env_btn: 'إضافة متغير جديد',
+                deploy_btn: 'نشر التطبيق الآن',
+                deploy_success_title: 'تهانينا! تطبيقك يعمل الآن بنجاح على شبكة Wasmer Edge.'
+            }
+        };
 
-        function showToast(msg) {
-            const t = document.getElementById('toastNotification');
-            document.getElementById('toastMessage').textContent = msg;
-            t.classList.remove('hidden');
-            t.classList.add('flex');
-            setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
-        }
+        // ==========================================
+        // RENDER FUNCTIONS
+        // ==========================================
+        function renderRepositories() {
+            const container = document.getElementById('repoListContainer');
+            const search = document.getElementById('repoSearchInput').value.toLowerCase();
+            const provider = document.getElementById('gitProviderSelect').value;
 
-        function copyText(text) {
-            navigator.clipboard?.writeText(text);
-            showToast('تم النسخ: ' + text);
-        }
-
-        function toggleTheme() { document.documentElement.classList.toggle('dark'); }
-
-        function switchView(viewName, e) {
-            if (e) e.preventDefault();
-            ['bot', 'selection', 'configure', 'deploying', 'servers'].forEach(v => {
-                document.getElementById('view-' + v).classList.toggle('hidden', v !== viewName);
+            const filtered = REPOSITORIES.filter(repo => {
+                const matchesSearch = repo.name.toLowerCase().includes(search);
+                const matchesProvider = provider === 'all' || repo.provider === provider;
+                return matchesSearch && matchesProvider;
             });
 
-            const activeCls = 'px-3 py-1.5 rounded-lg bg-wasmer-600 text-white transition-colors flex items-center gap-1.5';
-            const idleCls = 'px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5';
-
-            document.getElementById('navBtnBot').className = viewName === 'bot' ? activeCls : idleCls;
-            document.getElementById('navBtnSelection').className = viewName === 'selection' ? activeCls : idleCls;
-            document.getElementById('navBtnServers').className = viewName === 'servers' ? activeCls : idleCls;
-
-            if (viewName === 'servers') {
-                if (!currentUser) openAuthModal('login');
-                else loadServersAndLogs();
-            } else if (viewName === 'bot') {
-                pollBotState();
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                        No repositories matching "${search}" found.
+                    </div>
+                `;
+                return;
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
 
-        // =========================================================
-        // القوالب والمستودعات
-        // =========================================================
-        let activeTplCat = 'all';
-        function renderRepositories() {
-            const q = document.getElementById('repoSearchInput').value.toLowerCase();
-            const prov = document.getElementById('gitProviderSelect').value;
-            const list = REPOSITORIES.filter(r => r.name.toLowerCase().includes(q) && (prov === 'all' || r.provider === prov));
-            document.getElementById('repoListContainer').innerHTML = list.map(r => `
-                <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                    <div>
-                        <div class="text-sm font-bold font-mono" dir="ltr">${r.name}</div>
-                        <div class="text-[11px] text-slate-500">${r.lang} • ${r.updated}</div>
-                    </div>
-                    <button onclick="selectSource('repo', '${r.name}', 'developer/${r.name}', '${r.runtime}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold">استيراد</button>
-                </div>
-            `).join('');
-        }
-
-        function renderTemplates() {
-            const list = TEMPLATES.filter(t => activeTplCat === 'all' || t.category === activeTplCat);
-            document.getElementById('templatesGrid').innerHTML = list.map(t => `
-                <div onclick="selectSource('template', '${t.id}', '${t.repo}', '${t.runtime}')" class="p-4 rounded-xl border border-slate-200/80 dark:border-wasmer-border bg-slate-50/40 dark:bg-slate-900/30 hover:border-wasmer-500 hover:shadow-md transition-all cursor-pointer space-y-2">
-                    <div class="flex items-center justify-between">
-                        <div class="w-9 h-9 rounded-lg bg-wasmer-50 dark:bg-wasmer-950 text-wasmer-600 flex items-center justify-center">
-                            <i data-lucide="${t.icon}" class="w-5 h-5"></i>
+            container.innerHTML = filtered.map(repo => `
+                <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors group">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 text-slate-700 dark:text-slate-300">
+                            <i data-lucide="${repo.provider === 'github' ? 'github' : 'gitlab'}" class="w-4 h-4"></i>
                         </div>
-                        ${t.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-wasmer-100 dark:bg-wasmer-900/60 text-wasmer-700 dark:text-wasmer-300">${t.badge}</span>` : ''}
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-medium text-slate-900 dark:text-white truncate">${repo.name}</span>
+                                ${repo.private ? `<i data-lucide="lock" class="w-3 h-3 text-slate-400 shrink-0"></i>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                                <span class="flex items-center gap-1">
+                                    <span class="w-2 h-2 rounded-full ${repo.color}"></span>
+                                    ${repo.lang}
+                                </span>
+                                <span>•</span>
+                                <span>${repo.updated}</span>
+                            </div>
+                        </div>
                     </div>
-                    <h3 class="text-sm font-extrabold">${t.title}</h3>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">${t.desc}</p>
+                    <button onclick="selectSource('repo', '${repo.name}', 'developer/${repo.name}', '${repo.runtime}')" class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-wasmer-600 dark:hover:bg-wasmer-500 dark:hover:text-white text-xs font-semibold transition-all shrink-0 cursor-pointer">
+                        ${currentLang === 'ar' ? 'استيراد' : 'Import'}
+                    </button>
                 </div>
             `).join('');
+
             lucide.createIcons();
         }
 
+        let activeCategory = 'all';
+        function renderTemplates() {
+            const grid = document.getElementById('templatesGrid');
+            const filtered = TEMPLATES.filter(t => activeCategory === 'all' || t.category === activeCategory);
+
+            grid.innerHTML = filtered.map(tpl => `
+                <div onclick="selectSource('template', '${tpl.title}', '${tpl.repo}', '${tpl.runtime}')" class="group relative p-4 rounded-xl border border-slate-200/80 dark:border-wasmer-border bg-slate-50/40 dark:bg-slate-900/30 hover:bg-white dark:hover:bg-slate-800/70 hover:border-wasmer-500/60 dark:hover:border-wasmer-500/60 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between gap-3">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="w-9 h-9 rounded-lg ${tpl.iconBg} flex items-center justify-center">
+                                <i data-lucide="${tpl.icon}" class="w-5 h-5"></i>
+                            </div>
+                            ${tpl.badge ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-wasmer-50 dark:bg-wasmer-950 text-wasmer-700 dark:text-wasmer-300 border border-wasmer-200/60 dark:border-wasmer-800/60">${tpl.badge}</span>` : ''}
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900 dark:text-white group-hover:text-wasmer-600 dark:group-hover:text-wasmer-400 transition-colors flex items-center justify-between">
+                                <span>${tpl.title}</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-wasmer-600"></i>
+                            </h3>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                                ${tpl.desc}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterRepos() {
+            renderRepositories();
+        }
+
         function filterTemplates(cat) {
-            activeTplCat = cat;
-            document.querySelectorAll('.tpl-filter-btn').forEach(b => {
-                b.className = b.dataset.cat === cat
-                    ? 'tpl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white dark:bg-wasmer-600 shrink-0'
-                    : 'tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 shrink-0';
+            activeCategory = cat;
+            document.querySelectorAll('.tpl-filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'tpl-filter-btn active px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white dark:bg-wasmer-600 transition-all shrink-0';
+                } else {
+                    btn.className = 'tpl-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800 transition-all shrink-0';
+                }
             });
             renderTemplates();
         }
 
-        function toggleCustomGitUrl() { document.getElementById('customGitUrlBox').classList.toggle('hidden'); }
-        function importCustomGitUrl() {
-            const url = document.getElementById('customGitInput').value.trim();
-            if (!url) return showToast('يرجى إدخال رابط مستودع Git صحيح');
-            selectSource('repo', url.split('/').pop().replace('.git', '') || 'custom-bot', url, 'python');
-        }
+        // ==========================================
+        // NAVIGATION & CONFIGURATION FLOW
+        // ==========================================
+        function selectSource(type, name, repoPath, runtime) {
+            document.getElementById('view-selection').classList.add('hidden');
+            document.getElementById('view-deploying').classList.add('hidden');
+            document.getElementById('view-configure').classList.remove('hidden');
 
-        function selectSource(type, name, repo, runtime) {
-            switchView('configure');
-            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.floor(100 + Math.random() * 899);
+            const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Math.floor(100 + Math.random() * 900);
             document.getElementById('configAppName').value = slug;
-            document.getElementById('configSourceBadge').textContent = type === 'repo' ? 'مستودع Git' : 'قالب جاهز';
-            document.getElementById('configSourceRepo').textContent = repo;
-            document.getElementById('configRuntime').value = runtime || 'python';
+            document.getElementById('configSourceBadge').textContent = type === 'repo' ? 'Git Repository' : 'Wasmer Template';
+            document.getElementById('configSourceRepo').textContent = repoPath;
+            document.getElementById('configRuntime').value = runtime || 'php';
+
             onRuntimeChange();
             updateLiveUrlPreview();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetToNewView(e) {
+            if (e) e.preventDefault();
+            document.getElementById('view-configure').classList.add('hidden');
+            document.getElementById('view-deploying').classList.add('hidden');
+            document.getElementById('view-selection').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function updateLiveUrlPreview() {
-            const clean = (document.getElementById('configAppName').value.trim() || 'wasmer-bot').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+            const raw = document.getElementById('configAppName').value.trim() || 'my-app';
+            const clean = raw.toLowerCase().replace(/[^a-z0-9-]/g, '-');
             document.getElementById('liveUrlPreview').textContent = `https://${clean}.wasmer.app`;
         }
 
         function onRuntimeChange() {
             const rt = document.getElementById('configRuntime').value;
-            if (rt === 'python') {
-                document.getElementById('configBuildCmd').value = 'pip install -r requirements.txt';
-                document.getElementById('configStartCmd').value = 'python -u bot.py';
-            } else if (rt === 'php') {
-                document.getElementById('configBuildCmd').value = 'composer install --no-dev';
-                document.getElementById('configStartCmd').value = 'php -S 0.0.0.0:8080 -t public';
+            const buildInput = document.getElementById('configBuildCmd');
+            const startInput = document.getElementById('configStartCmd');
+
+            const presets = {
+                php: { build: 'composer install --no-dev', start: 'php -S 0.0.0.0:8080 -t public' },
+                python: { build: 'pip install -r requirements.txt', start: 'uvicorn main:app --host 0.0.0.0 --port 8080' },
+                wordpress: { build: 'wp core verify-checksums', start: 'wasmer-php-fpm --edge' },
+                nextjs: { build: 'npm install && npm run build', start: 'npm run start' },
+                wasm: { build: 'cargo wasix build --release', start: 'wasmer run target/wasm32-wasmer-wasi/release/app.wasm' },
+                static: { build: 'echo "No build step required"', start: 'wasmer-static-server ./dist' }
+            };
+
+            if (presets[rt]) {
+                buildInput.value = presets[rt].build;
+                startInput.value = presets[rt].start;
             }
+        }
+
+        // ==========================================
+        // DEPLOYMENT SIMULATION CONSOLE
+        // ==========================================
+        function startDeployment() {
+            const appName = document.getElementById('configAppName').value.trim() || 'wasmer-app';
+            const targetUrl = `https://${appName}.wasmer.app`;
+
+            document.getElementById('view-configure').classList.add('hidden');
+            document.getElementById('view-deploying').classList.remove('hidden');
+            document.getElementById('deploySuccessCard').classList.add('hidden');
+            document.getElementById('deployTargetUrlText').textContent = targetUrl;
+            document.getElementById('deployStatusTitle').textContent = currentLang === 'ar' ? 'جاري النشر على شبكة Wasmer Edge...' : 'Deploying to Wasmer Edge...';
+
+            const logsContainer = document.getElementById('deployTerminalLogs');
+            const progressBar = document.getElementById('deployProgressBar');
+            const progressText = document.getElementById('deployProgressPercent');
+            const spinner = document.getElementById('deploySpinner');
+
+            logsContainer.innerHTML = '';
+            progressBar.style.width = '5%';
+            progressText.textContent = '5%';
+            spinner.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>`;
+            lucide.createIcons();
+
+            const steps = [
+                { pct: 18, delay: 400, msg: `[1/5] Cloning source repository into isolated WASIX build sandbox...`, color: 'text-slate-300' },
+                { pct: 38, delay: 1100, msg: `[2/5] Resolving runtime dependencies & wasmer.toml configuration...`, color: 'text-indigo-400' },
+                { pct: 62, delay: 1900, msg: `[3/5] Executing build command: ${document.getElementById('configBuildCmd').value}`, color: 'text-slate-300' },
+                { pct: 84, delay: 2700, msg: `[4/5] Bundling WebAssembly container & provisioning TLS certificate...`, color: 'text-amber-300' },
+                { pct: 100, delay: 3500, msg: `[5/5] ✓ Deployment complete! Propagated to 35+ Wasmer Edge PoPs.`, color: 'text-emerald-400 font-semibold' }
+            ];
+
+            steps.forEach((step, idx) => {
+                setTimeout(() => {
+                    progressBar.style.width = `${step.pct}%`;
+                    progressText.textContent = `${step.pct}%`;
+
+                    const line = document.createElement('div');
+                    line.className = step.color;
+                    const ts = new Date().toLocaleTimeString('en-US', { hour12: false });
+                    line.textContent = `${ts}  ${step.msg}`;
+                    logsContainer.appendChild(line);
+                    logsContainer.scrollTop = logsContainer.scrollHeight;
+
+                    if (idx === steps.length - 1) {
+                        spinner.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>`;
+                        document.getElementById('deployStatusTitle').textContent = currentLang === 'ar' ? 'تم النشر بنجاح!' : 'Deployment Ready';
+                        document.getElementById('deploySuccessCard').classList.remove('hidden');
+                        lucide.createIcons();
+                    }
+                }, step.delay);
+            });
+        }
+
+        // ==========================================
+        // UI HELPERS (Accordions, Env Vars, Modals)
+        // ==========================================
+        function toggleAccordion(bodyId, chevronId) {
+            const body = document.getElementById(bodyId);
+            const chevron = document.getElementById(chevronId);
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
         }
 
         function addEnvRow() {
-            const div = document.createElement('div');
-            div.className = 'flex items-center gap-2 env-row';
-            div.innerHTML = `
-                <input type="text" placeholder="KEY" class="w-2/5 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs">
-                <input type="text" placeholder="VALUE" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs">
-                <button type="button" onclick="this.closest('.env-row').remove()" class="p-2 text-slate-400 hover:text-rose-500">✕</button>
+            const container = document.getElementById('envRowsContainer');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 env-row';
+            row.innerHTML = `
+                <input type="text" placeholder="KEY" class="w-2/5 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                <input type="text" placeholder="VALUE" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-wasmer-border bg-slate-50 dark:bg-slate-900 font-mono text-xs text-slate-900 dark:text-white">
+                <button type="button" onclick="removeEnvRow(this)" class="p-2 text-slate-400 hover:text-rose-500 transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
             `;
-            document.getElementById('envRowsContainer').appendChild(div);
+            container.appendChild(row);
+            updateEnvCount();
+            lucide.createIcons();
         }
 
-        // =========================================================
-        // النشر وإدارة الخوادم
-        // =========================================================
-        async function startDeployment() {
-            if (!currentUser) {
-                openAuthModal('login');
-                showToast('يرجى تسجيل الدخول أولاً لنشر الخادم');
+        function removeEnvRow(btn) {
+            btn.closest('.env-row').remove();
+            updateEnvCount();
+        }
+
+        function updateEnvCount() {
+            const count = document.querySelectorAll('#envRowsContainer .env-row').length;
+            document.getElementById('envCountBadge').textContent = count;
+        }
+
+        function toggleCustomGitUrl() {
+            document.getElementById('customGitUrlBox').classList.toggle('hidden');
+        }
+
+        function importCustomGitUrl() {
+            const url = document.getElementById('customGitInput').value.trim();
+            if (!url) {
+                showToast('Please enter a valid Git repository URL');
                 return;
             }
-            const envVars = {};
-            document.querySelectorAll('#envRowsContainer .env-row').forEach(r => {
-                const k = r.children[0].value.trim();
-                const v = r.children[1].value.trim();
-                if (k) envVars[k] = v;
-            });
+            const repoName = url.split('/').pop().replace('.git', '') || 'custom-git-app';
+            selectSource('repo', repoName, url, 'php');
+        }
 
-            const res = await fetch('/api/servers', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: document.getElementById('configAppName').value.trim(),
-                    app_name: document.getElementById('configAppName').value.trim(),
-                    source_type: document.getElementById('configSourceBadge').textContent,
-                    source_repo: document.getElementById('configSourceRepo').textContent.trim(),
-                    runtime: document.getElementById('configRuntime').value,
-                    region: document.getElementById('configRegion').value,
-                    build_cmd: document.getElementById('configBuildCmd').value.trim(),
-                    start_cmd: document.getElementById('configStartCmd').value.trim(),
-                    env_vars: envVars
-                })
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) return showToast(data.error || 'تعذر بدء النشر');
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.remove('hidden');
+        }
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('hidden');
+        }
+        function simulateZipSelection() {
+            closeUploadModal();
+            selectSource('template', 'local-project-bundle', 'local://project-archive.zip', 'php');
+        }
 
-            switchView('deploying');
-            document.getElementById('deploySuccessCard').classList.add('hidden');
-            document.getElementById('deployTargetUrlText').textContent = data.server.url;
-            document.getElementById('deployStatusTitle').textContent = 'جاري نشر ' + data.server.app_name + '...';
+        function openCommandModal() {
+            document.getElementById('commandModal').classList.remove('hidden');
+            document.getElementById('cmdSearchInput').focus();
+        }
+        function closeCommandModal() {
+            document.getElementById('commandModal').classList.add('hidden');
+        }
 
-            if (deployPollTimer) clearInterval(deployPollTimer);
-            deployPollTimer = setInterval(async () => {
-                const dRes = await fetch(`/api/deployments/${data.deployment_id}`);
-                const dData = await dRes.json();
-                if (!dData.ok) return;
-                const dep = dData.deployment;
-                document.getElementById('deployProgressBar').style.width = `${dep.progress}%`;
-                document.getElementById('deployProgressPercent').textContent = `${dep.progress}%`;
-                document.getElementById('deployTerminalLogs').textContent = dep.logs;
-                if (dep.status === 'ready') {
-                    clearInterval(deployPollTimer);
-                    document.getElementById('deploySuccessCard').classList.remove('hidden');
-                    await loadServersAndLogs();
+        // Keyboard shortcut Cmd+K / Ctrl+K
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openCommandModal();
+            } else if (e.key === 'Escape') {
+                closeCommandModal();
+                closeUploadModal();
+            }
+        });
+
+        // Theme & Language Switching
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = currentLang;
+            document.getElementById('langLabel').textContent = currentLang === 'ar' ? 'English' : 'عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (I18N[currentLang][key]) {
+                    el.textContent = I18N[currentLang][key];
                 }
-            }, 500);
-        }
-
-        async function loadServersAndLogs() {
-            if (!currentUser) return;
-            const res = await fetch('/api/servers');
-            if (!res.ok) return;
-            const data = await res.json();
-            document.getElementById('serversCountBadge').textContent = data.servers.length;
-            document.getElementById('serversListContainer').innerHTML = data.servers.map(s => `
-                <div class="p-5 rounded-2xl bg-white dark:bg-wasmer-card border border-slate-200 dark:border-wasmer-border space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="font-bold font-mono text-sm" dir="ltr">${s.app_name}</div>
-                            <div class="text-xs font-mono text-wasmer-600" dir="ltr">${s.url}</div>
-                        </div>
-                        <span class="text-xs font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800">${s.status}</span>
-                    </div>
-                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
-                        <div class="flex gap-2">
-                            <button onclick="serverAction(${s.id}, 'toggle')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">${s.status === 'running' ? 'إيقاف' : 'تشغيل'}</button>
-                            <button onclick="serverAction(${s.id}, 'restart')" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">إعادة تشغيل</button>
-                        </div>
-                        <button onclick="deleteServer(${s.id})" class="px-2.5 py-1 rounded-lg text-rose-600">حذف</button>
-                    </div>
-                </div>
-            `).join('');
-            document.getElementById('auditLogsContainer').innerHTML = (data.logs || []).map(l => `
-                <div class="py-2 flex justify-between gap-2">
-                    <span><strong class="text-wasmer-600">[${l.action}]</strong> ${l.details}</span>
-                    <span class="text-slate-400 text-[11px]" dir="ltr">${l.created_at}</span>
-                </div>
-            `).join('');
-        }
-
-        async function serverAction(id, action) {
-            await fetch(`/api/servers/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
-            await loadServersAndLogs();
-        }
-        async function deleteServer(id) {
-            await fetch(`/api/servers/${id}`, { method: 'DELETE' });
-            await loadServersAndLogs();
-        }
-
-        // =========================================================
-        // وحدة تحكم البوت والملفات
-        // =========================================================
-        function switchBotSubTab(sub, el) {
-            document.querySelectorAll('.bot-sub-btn').forEach(b => {
-                b.className = 'bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0';
             });
-            el.className = 'bot-sub-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 shrink-0';
 
-            ['console', 'files', 'startup', 'sftp'].forEach(name => {
-                document.getElementById('bot-sub-' + name).classList.toggle('hidden', name !== sub);
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (I18N[currentLang][key]) {
+                    el.placeholder = I18N[currentLang][key];
+                }
             });
-            if (sub === 'files') loadBotFiles();
+
+            renderRepositories();
         }
 
-        function applyBotStatusUI(status) {
-            botStatus = status;
-            const dot = document.getElementById('botStatusDot');
-            const headerDot = document.getElementById('headerBotDot');
-            const text = document.getElementById('botStatusText');
-            const btn = document.getElementById('botPowerToggleBtn');
-            const icon = document.getElementById('botPowerIcon');
-            const label = document.getElementById('botPowerLabel');
-
-            if (status === 'online') {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse';
-                headerDot.className = 'w-2 h-2 rounded-full bg-emerald-300 animate-pulse';
-                text.textContent = 'متصل (24/7)';
-                text.className = 'inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600';
-                icon.textContent = '■';
-                label.textContent = 'إيقاف';
-                btn.className = 'px-4 py-2 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/30 text-rose-600 font-extrabold text-sm flex items-center gap-1.5';
-            } else {
-                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
-                headerDot.className = 'w-2 h-2 rounded-full bg-white/80';
-                text.textContent = 'غير متصل';
-                text.className = 'inline-flex items-center gap-1.5 text-xs font-bold text-slate-500';
-                icon.textContent = '▷';
-                label.textContent = 'تشغيل';
-                btn.className = 'px-4 py-2 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-white dark:bg-slate-900 text-emerald-600 hover:bg-emerald-50 font-extrabold text-sm flex items-center gap-1.5 shadow-sm';
-            }
+        // Clipboard Copy Helper
+        function copyText(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast(`Copied: ${text}`);
         }
 
-        async function toggleBotPower() {
-            await controlBot(botStatus === 'offline' ? 'start' : 'stop');
+        function copyFinalUrl() {
+            const url = document.getElementById('deployTargetUrlText').textContent;
+            copyText(url);
         }
 
-        async function controlBot(action) {
-            const res = await fetch('/api/power', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action })
-            });
-            const data = await res.json();
-            applyBotStatusUI(data.status);
-            renderBotLogs(data.logs || []);
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2500);
         }
 
-        function renderBotLogs(logs) {
-            const box = document.getElementById('botConsoleOutput');
-            const nearBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 50;
-            box.textContent = logs.join('\n');
-            if (nearBottom) box.scrollTop = box.scrollHeight;
-        }
-
-        async function pollBotState() {
-            try {
-                const res = await fetch('/api/status');
-                const data = await res.json();
-                if (!data.ok) return;
-                document.getElementById('botDisplayName').textContent = data.name;
-                document.getElementById('botNodeLabel').textContent = data.node;
-                document.getElementById('botIpText').textContent = data.ip;
-                document.getElementById('botUuidText').textContent = data.uuid;
-                document.getElementById('botStartupFileInput').value = data.startup_file;
-                document.getElementById('botPyVersionText').textContent = data.python_version;
-                applyBotStatusUI(data.status);
-                renderBotLogs(data.logs || []);
-            } catch (e) {}
-        }
-
-        async function sendBotCommand(e) {
-            e.preventDefault();
-            const inp = document.getElementById('botCmdInput');
-            const cmd = inp.value.trim();
-            if (!cmd) return;
-            inp.value = '';
-            const res = await fetch('/api/command', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ command: cmd })
-            });
-            const data = await res.json();
-            renderBotLogs(data.logs || []);
-        }
-
-        async function clearBotConsole() {
-            const res = await fetch('/api/clear_logs', { method: 'POST' });
-            const data = await res.json();
-            renderBotLogs(data.logs || []);
-            showToast('تم مسح وحدة التحكم');
-        }
-
-        function downloadBotLogs() {
-            const blob = new Blob([document.getElementById('botConsoleOutput').textContent], { type: 'text/plain;charset=utf-8' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'bot-console.log';
-            a.click();
-        }
-
-        async function loadBotFiles() {
-            const res = await fetch('/api/files');
-            const data = await res.json();
-            document.getElementById('botFileList').innerHTML = (data.files || []).map(f => `
-                <div onclick="openBotFile('${f.name}')" class="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer text-xs font-mono">
-                    <span>📄 ${f.name}</span>
-                    <span class="text-slate-400">${f.size} B</span>
-                </div>
-            `).join('');
-        }
-
-        async function openBotFile(filename) {
-            const res = await fetch('/api/files/' + encodeURIComponent(filename));
-            const data = await res.json();
-            activeBotFile = filename;
-            document.getElementById('botEditingFileName').textContent = filename;
-            document.getElementById('botFileContentArea').value = data.content || '';
-            document.getElementById('botFileEditorBox').classList.remove('hidden');
-        }
-
-        async function saveBotFileContent() {
-            if (!activeBotFile) return;
-            await fetch('/api/files/' + encodeURIComponent(activeBotFile), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ content: document.getElementById('botFileContentArea').value })
-            });
-            showToast('تم حفظ الملف: ' + activeBotFile);
-            await loadBotFiles();
-        }
-
-        async function saveAndRestartBot() {
-            await saveBotFileContent();
-            await controlBot('restart');
-            showToast('تم الحفظ وإعادة تشغيل البوت');
-        }
-
-        async function createNewBotFile() {
-            const name = prompt('أدخل اسم الملف (مثال: handlers.py):');
-            if (!name) return;
-            await fetch('/api/files', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ filename: name, content: '# ملف بايثون جديد\n' })
-            });
-            await loadBotFiles();
-        }
-
-        async function updateBotStartupFile() {
-            const startup_file = document.getElementById('botStartupFileInput').value.trim();
-            const res = await fetch('/api/startup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ startup_file })
-            });
-            const data = await res.json();
-            if (data.ok) showToast('تم تحديث ملف التشغيل: ' + data.startup_file);
-            else showToast(data.error || 'حدث خطأ');
-        }
-
-        // =========================================================
-        // المصادقة وحساب جوجل
-        // =========================================================
-        async function checkAuthStatus() {
-            const res = await fetch('/api/auth/me');
-            const data = await res.json();
-            currentUser = data.authenticated ? data.user : null;
-            renderAuthUI();
-            if (currentUser) await loadServersAndLogs();
-        }
-
-        function renderAuthUI() {
-            const guest = document.getElementById('authGuestBox');
-            const userBox = document.getElementById('authUserBox');
-            if (currentUser) {
-                guest.classList.add('hidden');
-                userBox.classList.remove('hidden');
-                userBox.classList.add('flex');
-                document.getElementById('userAvatarBtn').textContent = currentUser.avatar_text || 'م';
-                document.getElementById('navNamespace').textContent = currentUser.namespace;
-            } else {
-                guest.classList.remove('hidden');
-                userBox.classList.add('hidden');
-                userBox.classList.remove('flex');
-                document.getElementById('navNamespace').textContent = 'زائر';
-            }
-        }
-
-        function openAuthModal(mode = 'login') {
-            document.getElementById('authModal').classList.remove('hidden');
-            document.getElementById('authErrorMsg').classList.add('hidden');
-            if (mode === 'profile' && currentUser) {
-                document.getElementById('authModalTitle').textContent = 'الملف الشخصي للحساب';
-                document.getElementById('authFormSection').classList.add('hidden');
-                document.getElementById('authProfileSection').classList.remove('hidden');
-                document.getElementById('profileName').textContent = currentUser.name;
-                document.getElementById('profileEmail').textContent = currentUser.email;
-                document.getElementById('profileNamespace').textContent = currentUser.namespace;
-            } else {
-                document.getElementById('authProfileSection').classList.add('hidden');
-                document.getElementById('authFormSection').classList.remove('hidden');
-                setAuthMode(mode);
-            }
-        }
-
-        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-        function setAuthMode(mode) {
-            authMode = mode;
-            const isReg = mode === 'register';
-            document.getElementById('authModalTitle').textContent = isReg ? 'إنشاء حساب جديد' : 'تسجيل الدخول إلى الحساب';
-            document.getElementById('registerNameField').classList.toggle('hidden', !isReg);
-            document.getElementById('authSubmitBtn').textContent = isReg ? 'إنشاء الحساب' : 'تسجيل الدخول';
-        }
-
-        async function submitAuthForm(e) {
-            e.preventDefault();
-            const res = await fetch(authMode === 'register' ? '/api/auth/register' : '/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    name: document.getElementById('authNameInput').value.trim(),
-                    email: document.getElementById('authEmailInput').value.trim(),
-                    password: document.getElementById('authPasswordInput').value
-                })
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) {
-                const err = document.getElementById('authErrorMsg');
-                err.textContent = data.error || 'خطأ في المصادقة';
-                err.classList.remove('hidden');
-                return;
-            }
-            currentUser = data.user;
-            renderAuthUI();
-            closeAuthModal();
-            await loadServersAndLogs();
-            showToast('تم تسجيل الدخول بنجاح');
-        }
-
-        async function logoutUser() {
-            await fetch('/api/auth/logout', { method: 'POST' });
-            currentUser = null;
-            renderAuthUI();
-            closeAuthModal();
-            switchView('bot');
-            showToast('تم تسجيل الخروج');
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
+        // Initial Render
+        window.addEventListener('DOMContentLoaded', () => {
             renderRepositories();
             renderTemplates();
             lucide.createIcons();
-
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('auth_success') === 'google') {
-                showToast('تم تسجيل الدخول عبر Google بنجاح');
-                window.history.replaceState({}, document.title, '/');
-            } else if (params.get('auth_error')) {
-                showToast('خطأ في دخول Google: ' + params.get('auth_error'));
-                window.history.replaceState({}, document.title, '/');
-            }
-
-            await checkAuthStatus();
-            await pollBotState();
-            setInterval(pollBotState, 1500);
         });
     </script>
 </body>
