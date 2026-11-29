@@ -48,41 +48,46 @@ DATA_DIR = get_writable_dir("data")
 WORKSPACE_DIR = get_writable_dir("server_files")
 DB_PATH = os.path.join(DATA_DIR, "wasmer_cloud.db")
 
+DEFAULT_BOT_CODE = """import os
+import time
+
+print("[SYSTEM] Starting bot-ehab113 on Render 24/7...", flush=True)
+time.sleep(1)
+token = os.environ.get("BOT_TOKEN", "").strip()
+if token:
+    try:
+        import telebot
+        bot = telebot.TeleBot(token)
+
+        @bot.message_handler(commands=["start", "ping", "status"])
+        def handle_cmd(message):
+            bot.reply_to(message, "✅ البوت يعمل 24/7 على خادم Render بنجاح!")
+
+        print("[INFO] Telegram Bot polling started successfully!", flush=True)
+        bot.infinity_polling(skip_pending=True, timeout=20, long_polling_timeout=20)
+    except Exception as e:
+        print(f"[ERROR] Telegram polling error: {e}", flush=True)
+        while True:
+            time.sleep(10)
+else:
+    print("[WARN] BOT_TOKEN غير مضبوط. تشغيل وضع النبض المستمر 24/7...", flush=True)
+    while True:
+        print(f"[HEARTBEAT-24/7] Bot worker alive at {time.strftime('%Y-%m-%d %H:%M:%S')}", flush=True)
+        time.sleep(10)
+"""
+
 DEFAULT_BOT_FILE = os.path.join(WORKSPACE_DIR, "bot.py")
 if not os.path.exists(DEFAULT_BOT_FILE):
     with open(DEFAULT_BOT_FILE, "w", encoding="utf-8") as f:
-        f.write(
-            "import os\n"
-            "import time\n\n"
-            'print("[SYSTEM] Starting bot-ehab113 on Render 24/7...")\n'
-            "time.sleep(1)\n"
-            "token = os.environ.get('BOT_TOKEN', '').strip()\n"
-            "if token:\n"
-            "    try:\n"
-            "        import telebot\n"
-            "        bot = telebot.TeleBot(token)\n"
-            "        @bot.message_handler(commands=['start', 'ping', 'status'])\n"
-            "        def handle_cmd(message):\n"
-            "            bot.reply_to(message, '✅ البوت يعمل 24/7 على خادم Render بنجاح!')\n"
-            '        print("[INFO] Telegram Bot polling started successfully!")\n'
-            "        bot.infinity_polling(skip_pending=True, timeout=20, long_polling_timeout=20)\n"
-            "    except Exception as e:\n"
-            '        print(f"[ERROR] Telegram polling error: {e}")\n'
-            "        while True:\n"
-            "            time.sleep(10)\n"
-            "else:\n"
-            '    print("[WARN] BOT_TOKEN غير مضبوط. تشغيل وضع النبض المستمر 24/7...")\n'
-            "    while True:\n"
-            '        print(f"[HEARTBEAT-24/7] Bot worker alive at {time.strftime(\'%Y-%m-%d %H:%M:%S\')}")\n'
-            "        time.sleep(10)\n"
-        )
+        f.write(DEFAULT_BOT_CODE)
 
 DEFAULT_REQ_FILE = os.path.join(WORKSPACE_DIR, "requirements.txt")
 if not os.path.exists(DEFAULT_REQ_FILE):
     with open(DEFAULT_REQ_FILE, "w", encoding="utf-8") as f:
         f.write("pyTelegramBotAPI==4.22.1\nrequests>=2.31.0\nflask>=3.0.0\ngunicorn>=23.0.0\n")
 
-app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"))
+TEMPLATE_DIR = os.path.join(BASE_DIR, "templates")
+app = Flask(__name__, template_folder=TEMPLATE_DIR)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config.update(
     SESSION_COOKIE_HTTPONLY=True,
@@ -137,6 +142,29 @@ def append_bot_log(message: str):
             bot_runtime["logs"] = bot_runtime["logs"][-500:]
 
 
+def ensure_workspace_dependencies():
+    req_path = os.path.join(WORKSPACE_DIR, "requirements.txt")
+    if not os.path.exists(req_path):
+        return
+    try:
+        import telebot  # noqa: F401
+    except ImportError:
+        append_bot_log("[SETUP] تثبيت حزم requirements.txt داخل بيئة العمل...")
+        try:
+            res = subprocess.run(
+                [sys.executable, "-m", "pip", "install", "--quiet", "-r", req_path],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if res.returncode == 0:
+                append_bot_log("[SETUP] تم تثبيت الحزم بنجاح.")
+            else:
+                append_bot_log(f"[WARN] تعذر تثبيت بعض الحزم: {(res.stderr or '').strip()[:200]}")
+        except Exception as exc:
+            append_bot_log(f"[WARN] خطأ أثناء تثبيت الحزم: {exc}")
+
+
 def monitor_bot_process(proc: subprocess.Popen):
     try:
         if proc.stdout:
@@ -180,6 +208,7 @@ def start_bot_process(startup_file: str | None = None, env_overrides: dict | Non
         full_target = os.path.join(WORKSPACE_DIR, target_file)
         if not os.path.exists(full_target):
             target_file = "bot.py"
+            full_target = DEFAULT_BOT_FILE
         bot_runtime["startup_file"] = target_file
         bot_runtime["status"] = "starting"
         append_bot_log(f"[{now_clock()}] جاري تشغيل عملية البوت ({target_file})...")
@@ -191,17 +220,22 @@ def start_bot_process(startup_file: str | None = None, env_overrides: dict | Non
                 if k:
                     child_env[str(k)] = str(v)
 
-        proc = subprocess.Popen(
-            [sys.executable, "-u", target_file],
-            cwd=WORKSPACE_DIR,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
-            env=child_env,
-        )
-        bot_runtime["process"] = proc
-        bot_runtime["status"] = "online"
+        try:
+            proc = subprocess.Popen(
+                [sys.executable, "-u", target_file],
+                cwd=WORKSPACE_DIR,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+                env=child_env,
+            )
+            bot_runtime["process"] = proc
+            bot_runtime["status"] = "online"
+        except Exception as exc:
+            bot_runtime["status"] = "offline"
+            append_bot_log(f"[ERROR] فشل تشغيل البوت: {exc}")
+            return
 
     threading.Thread(target=monitor_bot_process, args=(proc,), daemon=True).start()
 
@@ -222,9 +256,9 @@ def stop_bot_process():
 
 
 def keep_alive_loop():
-    """إبقاء الخادم نشطاً 24 ساعة عبر طلب ذاتي دوري لعنوان Render الخارجي."""
+    """إبقاء الخادم نشطاً عبر طلب ذاتي دوري لعنوان Render الخارجي."""
     while True:
-        time.sleep(240)  # كل 4 دقائق
+        time.sleep(240)
         base_url = (
             os.environ.get("RENDER_EXTERNAL_URL")
             or os.environ.get("APP_URL")
@@ -238,7 +272,7 @@ def keep_alive_loop():
 
 
 def bot_watchdog_loop():
-    """مراقبة مستمرة لضمان بقاء البوت قيد التشغيل 24/7 عند تفعيل وضع التشغيل."""
+    """مراقبة مستمرة لضمان بقاء البوت قيد التشغيل عند تفعيل وضع التشغيل."""
     while True:
         time.sleep(8)
         with bot_lock:
@@ -248,6 +282,16 @@ def bot_watchdog_loop():
         if wanted_online and dead:
             append_bot_log("[WATCHDOG-24/7] تم رصد توقف البوت — جاري إعادة التشغيل...")
             start_bot_process()
+
+
+def deferred_startup_worker():
+    """بدء المهام الخلفية بعد فتح منفذ الويب حتى لا تتأخر عملية فحص المنافذ."""
+    time.sleep(2)
+    threading.Thread(target=keep_alive_loop, daemon=True).start()
+    threading.Thread(target=bot_watchdog_loop, daemon=True).start()
+    if os.environ.get("AUTO_START_BOT", "1") == "1":
+        ensure_workspace_dependencies()
+        start_bot_process()
 
 
 # =========================================================
@@ -371,10 +415,7 @@ def bootstrap_app():
     with _background_lock:
         if not _background_started:
             _background_started = True
-            threading.Thread(target=keep_alive_loop, daemon=True).start()
-            threading.Thread(target=bot_watchdog_loop, daemon=True).start()
-            if os.environ.get("AUTO_START_BOT", "1") == "1":
-                start_bot_process()
+            threading.Thread(target=deferred_startup_worker, daemon=True).start()
 
 
 # =========================================================
@@ -416,14 +457,28 @@ def make_avatar_initials(name: str) -> str:
 # =========================================================
 @app.get("/")
 def index():
-    return render_template("index.html")
+    index_path = os.path.join(TEMPLATE_DIR, "index.html")
+    if os.path.exists(index_path):
+        return render_template("index.html")
+    with bot_lock:
+        b_status = bot_runtime["status"]
+    return (
+        f"<!doctype html><html lang='ar' dir='rtl'><head><meta charset='utf-8'>"
+        f"<title>لوحة التحكم - Render</title></head>"
+        f"<body style='font-family:sans-serif;padding:2rem;background:#111;color:#eee;'>"
+        f"<h2>السيرفر يعمل بنجاح (HTTP 200)</h2>"
+        f"<p>حالة البوت الحالية: <strong>{b_status}</strong></p>"
+        f"<p>نقاط الفحص والواجهة: <a href='/health' style='color:#6cf;'>/health</a> | "
+        f"<a href='/api/status' style='color:#6cf;'>/api/status</a></p>"
+        f"</body></html>"
+    ), 200
 
 
 @app.get("/health")
 def health():
     with bot_lock:
         b_status = bot_runtime["status"]
-    return jsonify({"status": "ok", "mode": "24/7", "bot_status": b_status, "time": utc_now()})
+    return jsonify({"status": "ok", "mode": "24/7", "bot_status": b_status, "time": utc_now()}), 200
 
 
 @app.get("/api/auth/me")
@@ -956,6 +1011,10 @@ def api_delete_server(user, server_id: int):
     if not row:
         conn.close()
         return jsonify({"ok": False, "error": "الخادم غير موجود"}), 404
+
+    with bot_lock:
+        bot_runtime["auto_restart"] = False
+    stop_bot_process()
 
     conn.execute("DELETE FROM servers WHERE id = ?", (server_id,))
     log_activity(conn, user["id"], "SERVER_DELETE", f"حذف الخادم '{row['app_name']}'")
